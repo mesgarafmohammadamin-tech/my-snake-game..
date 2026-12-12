@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07100d">
+  <meta name="description" content="بازی مار نئونی اختصاصی مسگراف">
+  <title>Snake Game | Mesgarof</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><img src="assets/main-logo.png" alt="Mesgarof Mohammed Amin" class="main-logo"></div>
+      <div class="top-actions">
+        <button id="langBtn" class="icon-btn" type="button" aria-label="Change language">EN</button>
+        <button id="soundQuick" class="icon-btn" type="button" aria-label="Toggle sound">♫</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="menuScreen" class="screen menu-screen">
+        <div class="intro">
+          <p class="eyebrow" data-i18n="eyebrow">ARCADE • NEON EDITION</p>
+          <h1 data-i18n="title">بازی مار</h1>
+          <p class="subtitle" data-i18n="subtitle">یک ماجراجویی نئونی؛ زمینت را انتخاب کن و رکوردت را بساز.</p>
+        </div>
+
+        <div class="menu-grid">
+          <section class="panel setup-panel">
+            <h2 data-i18n="setup">تنظیم بازی</h2>
+            <div class="field">
+              <label data-i18n="difficulty">درجه سختی</label>
+              <div class="segmented" id="difficultyGroup">
+                <button type="button" data-value="easy" class="selected" data-i18n="easy">آسان</button>
+                <button type="button" data-value="normal" data-i18n="normal">متوسط</button>
+                <button type="button" data-value="hard" data-i18n="hard">سخت</button>
+              </div>
+            </div>
+            <div class="field">
+              <label data-i18n="world">زمین بازی</label>
+              <div class="theme-options">
+                <button type="button" class="theme-card selected" data-theme="grass">
+                  <span class="theme-preview grass-preview"></span><b data-i18n="grass">چمنی</b>
+                </button>
+                <button type="button" class="theme-card" data-theme="neon">
+                  <span class="theme-preview neon-preview"></span><b data-i18n="neon">مشکی نئونی</b>
+                </button>
+                <button type="button" class="theme-card" data-theme="stone">
+                  <span class="theme-preview stone-preview"></span><b data-i18n="stone">سنگی و جنگلی</b>
+                </button>
+              </div>
+            </div>
+            <div class="field">
+              <label data-i18n="mode">حالت بازی</label>
+              <div class="segmented" id="modeGroup">
+                <button type="button" data-value="obstacles" class="selected" data-i18n="withObstacles">با موانع</button>
+                <button type="button" data-value="clear" data-i18n="noObstacles">بدون موانع</button>
+              </div>
+            </div>
+            <div class="field" id="levelField">
+              <label data-i18n="level">مرحله</label>
+              <p class="muted small" data-i18n="levelHint">در حالت موانع، با خوردن هر ۵ میوه وارد چیدمان بعدی می‌شوی.</p>
+            </div>
+            <button id="startBtn" class="primary-btn" type="button"><span>▶</span> <span data-i18n="start">شروع بازی</span></button>
+            <button id="settingsOpen" class="secondary-btn" type="button" data-i18n="settings">تنظیمات</button>
+          </section>
+
+          <aside class="panel info-panel">
+            <h2 data-i18n="bestRecord">بهترین رکورد</h2>
+            <div class="record-number" id="menuBest">0</div>
+            <p class="muted" data-i18n="bestHint">رکورد روی همین دستگاه ذخیره می‌شود.</p>
+            <div class="rule-list">
+              <div><span class="rule-icon">↗</span><span data-i18n="wrapRule">از لبه خارج شو؛ از سمت مقابل برگرد!</span></div>
+              <div><span class="rule-icon">🍎</span><span data-i18n="fruitRule">هر میوه ۱۰ امتیاز دارد.</span></div>
+              <div><span class="rule-icon">⏸</span><span data-i18n="pauseRule">هر زمان خواستی بازی را متوقف کن.</span></div>
+            </div>
+            <div class="mini-controls">
+              <span data-i18n="keyboard">کیبورد: کلیدهای جهت‌دار یا WASD</span>
+              <span data-i18n="mobile">موبایل: دکمه‌ها یا کشیدن انگشت</span>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="gameScreen" class="screen game-screen hidden">
+        <div class="game-heading">
+          <div><p class="eyebrow" data-i18n="inGame">IN GAME</p><h1 data-i18n="title">بازی مار</h1></div>
+          <div class="game-actions">
+            <button id="fullscreenBtn" class="icon-btn" type="button" title="Fullscreen">⛶</button>
+            <button id="pauseBtn" class="pause-btn" type="button">⏸ <span data-i18n="pause">توقف</span></button>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat"><span data-i18n="score">امتیاز</span><b id="score">0</b></div>
+          <div class="stat"><span data-i18n="fruits">میوه‌ها</span><b id="fruitCount">0</b></div>
+          <div class="stat"><span data-i18n="stage">مرحله</span><b id="stage">1</b></div>
+          <div class="stat"><span data-i18n="best">رکورد</span><b id="best">0</b></div>
+        </div>
+        <div class="board-wrap theme-grass" id="boardWrap">
+          <canvas id="gameCanvas" aria-label="Snake game board"></canvas>
+          <div id="countdown" class="countdown hidden">3</div>
+        </div>
+        <div class="mobile-controls" aria-label="Touch controls">
+          <button class="dir up" data-dir="up" aria-label="Up">▲</button>
+          <button class="dir left" data-dir="left" aria-label="Left">◀</button>
+          <button class="dir down" data-dir="down" aria-label="Down">▼</button>
+          <button class="dir right" data-dir="right" aria-label="Right">▶</button>
+        </div>
+        <p class="game-tip" data-i18n="gameTip">برای تغییر مسیر از دکمه‌ها، کشیدن انگشت یا کلیدهای جهت‌دار استفاده کن.</p>
+      </section>
+    </main>
+
+    <footer class="signature">
+      <span data-i18n="signature">ساخته شده توسط محمد امین مسگراف</span>
+      <img src="assets/signature-logo.png" alt="امضای مسگراف" class="signature-logo">
+    </footer>
+  </div>
+
+  <div id="pauseModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-mark">Ⅱ</div><h2 data-i18n="paused">بازی متوقف شد</h2>
+      <button id="resumeBtn" class="primary-btn" data-i18n="resume">ادامه بازی</button>
+      <button id="restartBtn" class="secondary-btn" data-i18n="restart">شروع دوباره</button>
+      <button id="backBtn" class="secondary-btn" data-i18n="mainMenu">بازگشت به منوی اصلی</button>
+      <button id="pauseSettingsBtn" class="secondary-btn" data-i18n="settings">تنظیمات</button>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card settings-card">
+      <h2 data-i18n="settings">تنظیمات</h2>
+      <label class="toggle-row"><span data-i18n="soundEffects">صدای افکت‌ها</span><input id="effectsToggle" type="checkbox" checked></label>
+      <label class="toggle-row"><span data-i18n="music">موسیقی پس‌زمینه</span><input id="musicToggle" type="checkbox"></label>
+      <label class="range-row"><span data-i18n="musicVolume">بلندی موسیقی</span><input id="musicVolume" type="range" min="0" max="100" value="25"></label>
+      <label class="range-row"><span data-i18n="effectsVolume">بلندی افکت‌ها</span><input id="effectsVolume" type="range" min="0" max="100" value="60"></label>
+      <label class="toggle-row"><span data-i18n="vibration">لرزش گوشی</span><input id="vibrationToggle" type="checkbox" checked></label>
+      <label class="range-row"><span data-i18n="language">زبان</span><select id="languageSelect"><option value="fa">فارسی</option><option value="en">English</option></select></label>
+      <button id="settingsClose" class="primary-btn" data-i18n="done">تمام</button>
+    </div>
+  </div>
+
+  <div id="endModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div id="endIcon" class="modal-mark">🏆</div><h2 id="endTitle">برنده شدی!</h2>
+      <p id="endMessage" class="muted"></p>
+      <div class="end-score"><span data-i18n="finalScore">امتیاز نهایی</span><b id="finalScore">0</b></div>
+      <p id="newRecord" class="record-alert hidden" data-i18n="newRecord">رکورد جدید ثبت شد!</p>
+      <button id="endRestartBtn" class="primary-btn" data-i18n="restartSame">شروع دوباره همین حالت</button>
+      <button id="endMenuBtn" class="secondary-btn" data-i18n="mainMenu">بازگشت به منوی اصلی</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
